@@ -1,0 +1,92 @@
+# -----------------------------
+# AI-Curated Local News SMS Bot
+# -----------------------------
+
+# Install these libraries first (run in terminal):
+# pip install requests beautifulsoup4 twilio transformers torch
+
+import requests
+from bs4 import BeautifulSoup
+from transformers import pipeline
+from twilio.rest import Client
+
+# --------- 1. Scrape Local News ---------
+def scrape_news(url):
+    response = requests.get(url)
+    soup = BeautifulSoup(response.text, 'html.parser')
+    
+    # Example: extract all news paragraphs; adjust based on website
+    news_items = []
+    for article in soup.find_all('div', class_='news-item'):
+        title = article.find('h2').text.strip()
+        content = article.find('p').text.strip()
+        news_items.append(f"{title}: {content}")
+    return news_items
+
+# --------- 2. Summarize News ---------
+summarizer = pipeline("summarization")
+
+def summarize_news(news_list, max_length=100):
+    summaries = []
+    for news in news_list:
+        summary = summarizer(news, max_length=max_length, min_length=30, do_sample=False)[0]['summary_text']
+        summaries.append(summary)
+    return summaries
+
+import requests
+
+# --------- MegaSMS Credentials ---------
+MEGASMS_USERNAME = 'Lilly'
+MEGASMS_PASSWORD = 'lilly$#@'
+
+# --------- Send SMS Function ---------
+def send_sms(to_number, message):
+    url = "https://api.megasms.com/send"
+    params = {
+        "username": Lilly,
+        "password": lilly$#@,
+        "to": to_number,
+        "message": message
+    }
+    
+    try:
+        response = requests.get(url, params=params)
+        if response.status_code == 200:
+            print(f"Sent to {to_number}: {message}")
+        else:
+            print(f"Failed to send to {to_number}: {response.text}")
+    except Exception as e:
+        print(f"Error sending SMS to {to_number}: {e}")
+
+# --------- Example Usage ---------
+subscribers = ['+256744194094', '+256788812732']
+for number in subscribers:
+    send_sms(number, "This is a test message from MegaSMS bot!")
+    )
+
+# --------- 4. Main Workflow ---------
+def main():
+    # 1. URL of the local news board (example)
+    url = 'https://www.newvision.co.ug'
+    
+    # 2. Scrape news
+    news_list = scrape_news(url)
+    if not news_list:
+        print("No news found!")
+        return
+    
+    # 3. Summarize news
+    summaries = summarize_news(news_list)
+    
+    # 4. Phone numbers to send to
+    subscribers = ['+256744194094', '+256709934628']  # Add your community numbers here
+    
+    # 5. Send each summary via SMS
+    for summary in summaries:
+        for number in subscribers:
+            send_sms(number, summary)
+            print(f"Sent to {number}: {summary}")
+
+# Run the bot
+if _name_ == "_main_":
+    main()
